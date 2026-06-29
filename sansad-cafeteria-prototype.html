@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sansad Cafeteria — Online Food Order Management · Prototype</title>
+<style>
+:root{
+  /* Institutional palette: Parliament navy + Webority orange chevron */
+  --navy:#0e2a47;--navy-2:#16395f;--navy-3:#0a2038;
+  --orange:#f15a22;--orange-d:#d9491a;--orange-light:#fff1ec;
+  --ink:#16243a;--text:#3a4a5f;--muted:#71839a;--muted-2:#9fadbf;
+  --bg:#eef2f6;--paper:#f6f8fb;--paper-2:#e9eef4;--card:#fff;--surface:#f8fafc;
+  --line:#eaf0f5;--line-2:#dde5ee;
+  --green:#1f9d57;--green-light:#e7f7ee;--green-d:#157a42;
+  --amber:#e8a200;--amber-light:#fff6e0;--amber-d:#9e6f00;
+  --red:#e23b48;--red-light:#fdecee;--red-d:#b22730;
+  --blue:#1f7fd1;--blue-light:#e8f3fc;--blue-d:#1565a8;
+  --veg:#1f9d57;--nonveg:#c0392b;
+  --r:.7rem;--r-lg:.95rem;--r-xl:1.2rem;
+  --r-btn:.475rem;--r-ctrl:.475rem;
+  --sh:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);
+  --sh-md:0 4px 14px -2px rgba(16,24,40,.09),0 2px 6px -3px rgba(16,24,40,.05);
+  --sh-lg:0 20px 48px -14px rgba(14,42,71,.32),0 6px 16px -8px rgba(14,42,71,.18);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer}
+.app{display:flex;min-height:100vh}
+
+/* ===== SIDEBAR ===== */
+.side{width:248px;flex:none;background:linear-gradient(180deg,#13335a,var(--navy) 60%,var(--navy-3));color:#9fb0c6;display:flex;flex-direction:column;padding:0 14px 18px;position:sticky;top:0;height:100vh;border-right:1px solid rgba(255,255,255,.05)}
+.brand{display:flex;align-items:center;gap:11px;padding:20px 8px}
+.brand .logo{width:42px;height:42px;border-radius:.6rem;background:linear-gradient(135deg,#ff7a45,var(--orange));display:grid;place-items:center;font-weight:800;color:#fff;font-size:19px;box-shadow:0 6px 16px -4px rgba(241,90,34,.55);position:relative;overflow:hidden}
+.brand .logo::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.25) 50%,transparent 60%)}
+.brand b{font-weight:800;color:#fff;font-size:16px;letter-spacing:-.01em;line-height:1.1;display:block}
+.brand small{display:block;font-size:9px;color:#7e93ad;letter-spacing:.14em;font-weight:700;margin-top:3px}
+.side-sec{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#5f7592;font-weight:700;padding:16px 10px 7px}
+.nav-item{position:relative;display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:var(--r-ctrl);color:#9fb0c6;font-weight:600;font-size:13.5px;transition:.16s var(--ease);border:none;background:none;width:100%;text-align:left}
+.nav-item .ic{width:19px;text-align:center;font-size:15px;opacity:.75;transition:.16s}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-item:hover .ic{opacity:1}
+.nav-item.active{background:var(--orange);color:#fff}
+.nav-item.active .ic{opacity:1}
+.nav-item.active::before{content:"";position:absolute;left:-14px;top:50%;transform:translateY(-50%);width:4px;height:20px;border-radius:0 3px 3px 0;background:#ffd0b8}
+.side-foot{margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,.07)}
+.who{display:flex;align-items:center;gap:10px;padding:4px}
+.who .av{width:36px;height:36px;border-radius:.55rem;background:var(--orange-light);color:var(--orange-d);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.who small{color:#7e93ad;font-size:11.5px}
+.who div b{color:#fff;font-size:13px;font-weight:700;display:block}
+
+/* ===== MAIN ===== */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.86);backdrop-filter:saturate(1.2) blur(8px);border-bottom:1px solid var(--line-2);padding:14px 26px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.topbar .crumb{color:var(--orange);font-weight:700;letter-spacing:.03em;text-transform:uppercase;font-size:10.5px}
+.topbar h1{font-size:21px;color:var(--ink);letter-spacing:-.02em;margin-top:1px}
+.menu-btn{display:none;background:none;border:none;font-size:22px;color:var(--ink)}
+.right{display:flex;align-items:center;gap:12px}
+.modepill{display:inline-flex;background:var(--paper-2);border-radius:var(--r-ctrl);padding:4px;gap:2px;flex-wrap:wrap}
+.modepill button{border:none;background:none;padding:7px 13px;border-radius:calc(var(--r-ctrl) - 2px);font-weight:600;font-size:12px;color:var(--muted);transition:.15s var(--ease)}
+.modepill button:hover{color:var(--ink)}
+.modepill button.on{background:#fff;color:var(--orange);box-shadow:var(--sh)}
+.content{padding:24px 26px;flex:1}
+.screen{display:none}
+.screen.show{display:block;animation:fade .35s var(--ease)}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ===== PRIMITIVES ===== */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;margin-bottom:20px;box-shadow:var(--sh);transition:box-shadow .25s var(--ease)}
+.panel:hover{box-shadow:var(--sh-md)}
+.panel h3{font-size:16px;color:var(--ink);letter-spacing:-.01em}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.panel-head h3{position:relative;padding-left:13px}
+.panel-head h3::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:4px;height:17px;border-radius:2px;background:var(--orange)}
+.desc{font-size:13px;color:var(--muted);margin-bottom:16px;margin-top:-4px}
+.muted{color:var(--muted)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:600;font-size:13px;padding:9px 16px;border-radius:var(--r-btn);border:none;line-height:1.35;transition:background .15s var(--ease),color .15s var(--ease),box-shadow .15s var(--ease)}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--orange-light)}
+.btn:active{transform:translateY(.5px)}
+.btn-pri{background:var(--orange);color:#fff}
+.btn-pri:hover{background:var(--orange-d)}
+.btn-ink{background:var(--navy);color:#fff}
+.btn-ink:hover{background:var(--navy-2)}
+.btn-out{background:#fff;color:var(--text);border:1px solid var(--line-2)}
+.btn-out:hover{background:var(--paper-2);color:var(--ink)}
+.btn-green{background:var(--green);color:#fff}.btn-green:hover{background:var(--green-d)}
+.btn-red{background:var(--red-light);color:var(--red)}.btn-red:hover{background:var(--red);color:#fff}
+.btn-amber{background:var(--amber-light);color:var(--amber-d)}.btn-amber:hover{background:var(--amber);color:#fff}
+.btn-sm{padding:7px 12px;font-size:12px}
+.btn-block{width:100%}
+
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:4px 9px;border-radius:var(--r-ctrl)}
+.tag.green{background:var(--green-light);color:var(--green-d)}
+.tag.amber{background:var(--amber-light);color:var(--amber-d)}
+.tag.red{background:var(--red-light);color:var(--red-d)}
+.tag.blue{background:var(--blue-light);color:var(--blue-d)}
+.tag.navy{background:#e7edf4;color:var(--navy)}
+.tag.orange{background:var(--orange-light);color:var(--orange-d)}
+.tag.grey{background:var(--paper-2);color:var(--muted)}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:22px}
+.kpi{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;box-shadow:var(--sh);transition:box-shadow .2s var(--ease)}
+.kpi::after{content:"";position:absolute;left:0;top:0;height:3px;width:100%;background:var(--orange)}
+.kpi.green::after{background:var(--green)}
+.kpi.blue::after{background:var(--blue)}
+.kpi.amber::after{background:var(--amber)}
+.kpi:hover{box-shadow:var(--sh-md)}
+.kpi .lbl{font-size:12.5px;color:var(--muted);font-weight:600}
+.kpi .n{font-weight:800;font-size:27px;color:var(--ink);margin-top:7px;line-height:1;letter-spacing:-.02em}
+.kpi .sub{font-size:11.5px;color:var(--muted);margin-top:6px}
+
+.seg{display:inline-flex;background:var(--paper-2);border-radius:var(--r-ctrl);padding:4px;gap:2px;flex-wrap:wrap}
+.seg button{border:none;background:none;padding:8px 14px;border-radius:calc(var(--r-ctrl) - 2px);font-weight:600;font-size:12.5px;color:var(--muted);transition:.15s var(--ease)}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:#fff;color:var(--orange);box-shadow:var(--sh)}
+
+.tbl-wrap{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+.tbl th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700;padding:0 14px 11px;border-bottom:1px solid var(--line-2)}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line)}
+.tbl tbody tr{transition:.14s}
+.tbl tr:hover td{background:var(--surface)}
+.tbl b{color:var(--ink)}
+
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.fld{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.fld label{font-size:12.5px;font-weight:600;color:var(--ink)}
+.fld input,.fld select,.fld textarea{padding:10px 13px;border:1px solid var(--line-2);border-radius:var(--r-ctrl);font-family:inherit;font-size:14px;background:var(--surface);color:var(--text);transition:.15s}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--orange);background:#fff;box-shadow:0 0 0 3px var(--orange-light)}
+.frm{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.frm .full{grid-column:1/-1}
+
+.notice{display:flex;gap:10px;background:var(--blue-light);color:#15537f;border-radius:.7rem;padding:13px 15px;font-size:13px;align-items:flex-start;margin-bottom:16px}
+.notice.warn{background:var(--amber-light);color:var(--amber-d)}
+.notice.green{background:var(--green-light);color:var(--green-d)}
+
+.veg-dot,.nonveg-dot{width:15px;height:15px;border:2px solid;border-radius:3px;display:inline-grid;place-items:center;flex:none}
+.veg-dot{border-color:var(--veg)}.veg-dot::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--veg)}
+.nonveg-dot{border-color:var(--nonveg)}.nonveg-dot::after{content:"";width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid var(--nonveg)}
+
+/* ===== PHONE FRAME (mobile app) ===== */
+.phone-stage{display:flex;gap:30px;flex-wrap:wrap;align-items:flex-start;justify-content:center}
+.phone{width:380px;max-width:100%;background:#0b1f36;border-radius:2.4rem;padding:11px;box-shadow:var(--sh-lg);flex:none}
+.phone-scr{background:var(--bg);border-radius:1.8rem;overflow:hidden;height:760px;display:flex;flex-direction:column;position:relative}
+.ph-status{background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:9px 20px 7px;font-size:12px;font-weight:600}
+.ph-top{background:var(--navy);color:#fff;padding:6px 18px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ph-top .greet small{color:#9fb6d4;font-size:11px;display:block}
+.ph-top .greet b{font-size:16px;font-weight:700}
+.ph-lang{display:inline-flex;background:rgba(255,255,255,.12);border-radius:999px;padding:3px;gap:2px}
+.ph-lang button{border:none;background:none;color:#cdd9e8;font-size:11px;font-weight:700;padding:5px 11px;border-radius:999px}
+.ph-lang button.on{background:#fff;color:var(--navy)}
+.ph-body{flex:1;overflow-y:auto;padding:16px}
+.ph-body::-webkit-scrollbar{width:0}
+.ph-tabbar{background:#fff;border-top:1px solid var(--line-2);display:flex;padding:8px 6px 10px}
+.ph-tab{flex:1;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted-2);font-size:10px;font-weight:600;padding:4px}
+.ph-tab .i{font-size:18px}
+.ph-tab.on{color:var(--orange)}
+.seg-type{display:flex;background:var(--paper-2);border-radius:999px;padding:4px;margin-bottom:14px}
+.seg-type button{flex:1;border:none;background:none;padding:9px;border-radius:999px;font-weight:700;font-size:13px;color:var(--muted);transition:.15s}
+.seg-type button.on{background:var(--navy);color:#fff;box-shadow:var(--sh)}
+.ph-filters{display:flex;gap:7px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px}
+.chip{border:1px solid var(--line-2);background:#fff;border-radius:999px;padding:6px 13px;font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:5px}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ph-card{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;margin-bottom:12px;box-shadow:var(--sh)}
+.upcoming{background:linear-gradient(135deg,#16395f,var(--navy));color:#fff;border-radius:var(--r-lg);padding:15px;margin-bottom:14px;position:relative;overflow:hidden}
+.upcoming::after{content:"";position:absolute;right:-24px;top:-24px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(241,90,34,.4),transparent 70%)}
+.upcoming .uo-eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#9fb6d4;font-weight:700}
+.upcoming h4{font-size:15px;margin:3px 0 8px}
+.uo-steps{display:flex;align-items:center;gap:4px;margin:10px 0 4px}
+.uo-steps .d{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center;font-size:11px;flex:none}
+.uo-steps .d.done{background:var(--orange)}
+.uo-steps .ln{flex:1;height:2px;background:rgba(255,255,255,.2)}
+.uo-steps .ln.on{background:var(--orange)}
+.item-row{display:flex;align-items:center;gap:11px}
+.item-row .thumb{width:46px;height:46px;border-radius:.6rem;background:var(--paper-2);display:grid;place-items:center;font-size:22px;flex:none}
+.item-row .meta{flex:1;min-width:0}
+.item-row .meta .nm{font-weight:700;color:var(--ink);font-size:13.5px;display:flex;align-items:center;gap:6px}
+.item-row .meta .pr{font-size:13px;color:var(--ink);font-weight:700;margin-top:2px}
+.item-row .meta .ds{font-size:11.5px;color:var(--muted)}
+.qty{display:inline-flex;align-items:center;gap:0;border:1px solid var(--line-2);border-radius:999px;overflow:hidden}
+.qty button{border:none;background:#fff;width:28px;height:28px;font-size:16px;font-weight:700;color:var(--orange)}
+.qty span{min-width:26px;text-align:center;font-weight:700;font-size:13px;color:var(--ink)}
+.add-btn{border:1px solid var(--orange);color:var(--orange);background:var(--orange-light);border-radius:999px;padding:6px 16px;font-weight:700;font-size:12.5px}
+.ph-cartbar{position:absolute;left:14px;right:14px;bottom:78px;background:linear-gradient(135deg,#ff7a45,var(--orange));color:#fff;border-radius:999px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 10px 26px -8px rgba(241,90,34,.7);font-weight:700;font-size:13.5px;cursor:pointer;transition:.2s}
+.ph-cartbar small{display:block;font-size:10.5px;font-weight:600;opacity:.85}
+.ph-sec-title{font-size:13px;font-weight:700;color:var(--ink);margin:6px 0 10px;display:flex;align-items:center;justify-content:space-between}
+.list-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line)}
+.list-row .li{display:flex;align-items:center;gap:11px}
+.list-row .ic-c{width:38px;height:38px;border-radius:.55rem;background:var(--paper-2);display:grid;place-items:center;font-size:17px;color:var(--navy)}
+.pay-line{display:flex;justify-content:space-between;padding:7px 0;font-size:13px}
+.pay-line.total{border-top:1px dashed var(--line-2);margin-top:6px;padding-top:11px;font-weight:800;color:var(--ink);font-size:15px}
+.ph-hero-order{background:#fff;border-radius:var(--r-lg);border:1px solid var(--line);padding:16px;text-align:center}
+.qr-box{width:120px;height:120px;margin:12px auto;border-radius:.7rem;background:
+  repeating-linear-gradient(90deg,#16243a 0 6px,#fff 6px 12px),
+  repeating-linear-gradient(0deg,rgba(0,0,0,.5) 0 6px,transparent 6px 12px);
+  background-blend-mode:multiply;border:6px solid #fff;box-shadow:var(--sh)}
+
+/* ===== KDS (dark kitchen wall display) ===== */
+.kds{background:#0c1622;min-height:calc(100vh - 60px);margin:-24px -26px;padding:22px 26px}
+.kds-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:12px}
+.kds-head h2{color:#fff;font-size:20px}
+.kds-head .clock{color:#7da2c9;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.kds-legend{display:flex;gap:14px;flex-wrap:wrap}
+.kds-legend span{color:#9fb6d4;font-size:12px;display:flex;align-items:center;gap:6px}
+.kds-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:16px}
+.ticket{background:#152436;border:1px solid #25394f;border-radius:.8rem;overflow:hidden;display:flex;flex-direction:column;border-top:5px solid var(--amber)}
+.ticket.new{border-top-color:var(--blue)}
+.ticket.prep{border-top-color:var(--amber)}
+.ticket.ready{border-top-color:var(--green)}
+.ticket-h{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#1b2d42}
+.ticket-h b{color:#fff;font-size:15px}
+.ticket-h .tkr-time{color:#ffb35c;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.ticket-meta{padding:6px 14px;color:#7da2c9;font-size:11.5px;border-bottom:1px solid #25394f;display:flex;justify-content:space-between}
+.ticket-body{padding:10px 14px;flex:1}
+.ti{display:flex;justify-content:space-between;color:#dce6f1;font-size:13.5px;padding:5px 0;font-weight:600}
+.ti .q{color:var(--orange);font-weight:800}
+.ticket-foot{padding:11px 14px;border-top:1px solid #25394f}
+.kds-btn{width:100%;border:none;border-radius:var(--r-btn);padding:11px;font-weight:700;font-size:13px;color:#fff}
+.kds-btn.start{background:var(--amber)}
+.kds-btn.ready{background:var(--green)}
+.kds-btn.done{background:#2c4664;color:#9fb6d4}
+
+/* ===== misc shared ===== */
+.bars{display:flex;align-items:flex-end;gap:12px;height:160px;padding-top:10px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px}
+.bar-col .bv{width:100%;max-width:40px;background:linear-gradient(180deg,#ff7a45,var(--orange));border-radius:.4rem .4rem 0 0;transition:.5s var(--ease)}
+.bar-col .bl{font-size:11px;color:var(--muted);font-weight:600}
+.mini-stat{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.mini-stat .mi{width:40px;height:40px;border-radius:.6rem;display:grid;place-items:center;font-size:18px;flex:none}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:14px 24px;border-radius:.7rem;font-weight:600;font-size:13.5px;box-shadow:var(--sh-lg);opacity:0;transition:.3s;z-index:120;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.side-overlay{display:none;position:fixed;inset:0;background:rgba(10,32,56,.5);z-index:40}
+.side-overlay.show{display:block}
+
+/* drawer */
+.drawer-overlay{position:fixed;inset:0;background:rgba(10,32,56,.55);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:.25s;z-index:90}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:460px;max-width:94vw;background:#fff;z-index:100;box-shadow:-24px 0 60px -20px rgba(14,42,71,.4);transform:translateX(100%);transition:transform .3s var(--ease);display:flex;flex-direction:column;overflow:hidden}
+.drawer.open{transform:translateX(0)}
+.drawer-head{background:linear-gradient(145deg,#16395f,var(--navy));color:#fff;padding:22px 24px;display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.drawer-head h3{color:#fff;font-size:20px}
+.drawer-eyebrow{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#ffb796;font-weight:700}
+.drawer-x{width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,.14);color:#fff;font-size:20px;flex:none}
+.drawer-body{padding:22px 24px;overflow-y:auto;flex:1}
+.ld-row{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}
+.ld-l{color:var(--muted);font-size:13px}.ld-v{color:var(--ink);font-weight:700;font-size:13.5px;text-align:right}
+.ld-sec{font-weight:700;color:var(--ink);font-size:15px;margin:20px 0 12px;padding-top:8px;border-top:1px solid var(--line)}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:980px){
+  .side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:transform .25s var(--ease)}
+  .side.open{transform:translateX(0)}
+  .menu-btn{display:block}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .row2,.row3{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .content{padding:18px 14px}
+  .topbar{padding:12px 14px}
+  .topbar h1{font-size:18px}
+  .kpis{grid-template-columns:1fr 1fr;gap:12px}
+  .frm{grid-template-columns:1fr}
+  .kds{margin:-18px -14px}
+  .phone{width:100%;border-radius:0;padding:0;box-shadow:none}
+  .phone-scr{border-radius:0;height:calc(100vh - 120px)}
+}
+
+/* ===== RESPONSIVE BUTTONS (all screens) ===== */
+@media(max-width:680px){
+  /* comfortable tap targets everywhere */
+  .btn{min-height:42px;padding:10px 16px}
+  .btn-sm{min-height:38px;padding:9px 14px}
+  /* button groups in panel headers stack and fill width */
+  .panel-head{align-items:stretch}
+  .panel-head > div[style*="display:flex"]{width:100%}
+  .panel-head .btn,.panel-head .seg{width:100%}
+  .panel-head .seg{justify-content:center}
+  .panel-head .seg button{flex:1}
+  /* inline filter/search rows: each control fills the row */
+  .panel > div[style*="display:flex"][style*="flex-wrap:wrap"] > .btn,
+  .panel > div[style*="display:flex"][style*="flex-wrap:wrap"] > input,
+  .panel > div[style*="display:flex"][style*="flex-wrap:wrap"] > select{flex:1 1 100%}
+  /* table action buttons: stack vertically, full width, easy to tap */
+  .tbl td.act{white-space:normal}
+  .tbl td .btn{display:flex;width:100%;margin:3px 0}
+  /* report/segment buttons wrap cleanly */
+  .seg{width:100%;justify-content:center}
+  .seg button{flex:1;text-align:center}
+  /* drawer action rows fill width */
+  .drawer-body div[style*="display:flex"][style*="flex-wrap:wrap"] .btn{flex:1 1 100%}
+}
+@media(max-width:560px){
+  /* two-up action buttons (Accept / Send back etc.) go full-width stacked */
+  .row-actions .btn{width:100%}
+  /* KDS grid single column on phones */
+  .kds-grid{grid-template-columns:1fr}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+<div class="side-overlay" id="sideOverlay" onclick="toggleMenu()"></div>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="side" id="sidebar">
+    <div class="brand">
+      <span class="logo">S</span>
+      <div><b>Sansad Cafeteria</b><small>FOOD ORDER · PARLIAMENT</small></div>
+    </div>
+    <!-- mobile nav -->
+    <div id="nav-app">
+      <div class="side-sec">Mobile App · End-user</div>
+      <button class="nav-item active" data-screen="app-home"><span class="ic">🍽️</span> Order Food</button>
+      <button class="nav-item" data-screen="app-cart"><span class="ic">🛒</span> Cart &amp; Checkout</button>
+      <button class="nav-item" data-screen="app-orders"><span class="ic">📦</span> Past Orders</button>
+      <button class="nav-item" data-screen="app-profile"><span class="ic">👤</span> Profile</button>
+    </div>
+    <!-- manager nav -->
+    <div id="nav-mgr" style="display:none">
+      <div class="side-sec">Cafeteria Manager</div>
+      <button class="nav-item active" data-screen="mgr-dash"><span class="ic">▣</span> Dashboard</button>
+      <button class="nav-item" data-screen="mgr-orders"><span class="ic">≣</span> Order Management</button>
+      <button class="nav-item" data-screen="mgr-menu"><span class="ic">🗓️</span> Weekly Menu</button>
+      <button class="nav-item" data-screen="mgr-tables"><span class="ic">🪑</span> Tables</button>
+      <button class="nav-item" data-screen="mgr-users"><span class="ic">👥</span> Cafeteria Users</button>
+      <button class="nav-item" data-screen="mgr-reports"><span class="ic">📊</span> Reports</button>
+    </div>
+    <!-- kds nav -->
+    <div id="nav-kds" style="display:none">
+      <div class="side-sec">Kitchen Display</div>
+      <button class="nav-item active" data-screen="kds-board"><span class="ic">🔥</span> Active Tickets</button>
+    </div>
+    <!-- admin nav -->
+    <div id="nav-admin" style="display:none">
+      <div class="side-sec">Admin Panel</div>
+      <button class="nav-item active" data-screen="adm-orders"><span class="ic">≣</span> Order Management</button>
+      <button class="nav-item" data-screen="adm-master"><span class="ic">🗄️</span> Master Data</button>
+      <button class="nav-item" data-screen="adm-cafeteria"><span class="ic">🏬</span> Cafeteria Data</button>
+      <button class="nav-item" data-screen="adm-users"><span class="ic">👤</span> App Users</button>
+      <button class="nav-item" data-screen="adm-reports"><span class="ic">📊</span> Reports</button>
+      <button class="nav-item" data-screen="adm-settings"><span class="ic">⚙️</span> Settings</button>
+    </div>
+    <div class="side-foot">
+      <div class="who"><span class="av" id="whoAv">RK</span><div><b id="whoName">Rohit Kumar</b><small id="whoRole">End-user · Mobile</small></div></div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="menu-btn" onclick="toggleMenu()">☰</button>
+        <div><div class="crumb" id="crumb">Mobile App</div><h1 id="ptitle">Order Food</h1></div>
+      </div>
+      <div class="right">
+        <div class="modepill">
+          <button class="on" data-mode="app" onclick="switchMode('app')">App</button>
+          <button data-mode="mgr" onclick="switchMode('mgr')">Manager</button>
+          <button data-mode="kds" onclick="switchMode('kds')">KDS</button>
+          <button data-mode="admin" onclick="switchMode('admin')">Admin</button>
+        </div>
+      </div>
+    </div>
+    <div class="content" id="content">
+      <!-- SCREENS INJECTED BELOW -->
+    </div>
+  </div>
+</div>
+
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head"><div><div class="drawer-eyebrow" id="dwEyebrow">Order detail</div><h3 id="dwTitle">—</h3></div><button class="drawer-x" onclick="closeDrawer()">×</button></div>
+  <div class="drawer-body" id="dwBody"></div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   SANSAD CAFETERIA — prototype state + rendering
+   ========================================================= */
+var L='en'; // language en|hi
+var TXT={
+  order_food:{en:'Order Food',hi:'खाना ऑर्डर करें'},
+  delivery:{en:'Delivery',hi:'डिलीवरी'},
+  dining:{en:'Dining',hi:'डाइनिंग'},
+  cart:{en:'View Cart',hi:'कार्ट देखें'},
+  checkout:{en:'Checkout',hi:'चेकआउट'},
+  pay:{en:'Pay online',hi:'ऑनलाइन भुगतान'},
+  past:{en:'Past Orders',hi:'पिछले ऑर्डर'},
+  profile:{en:'Profile',hi:'प्रोफ़ाइल'},
+  veg:{en:'Veg',hi:'शाकाहारी'},
+  nonveg:{en:'Non-veg',hi:'मांसाहारी'},
+};
+function t(k){return (TXT[k]&&TXT[k][L])||k;}
+
+/* ---- menu data (global items) ---- */
+var MENU=[
+  {id:'i1',nm:{en:'Veg Thali',hi:'वेज थाली'},price:90,veg:true,type:'Lunch',emoji:'🍛',ds:{en:'Dal, sabzi, rice, 4 roti',hi:'दाल, सब्ज़ी, चावल, 4 रोटी'},deliveryOnly:false},
+  {id:'i2',nm:{en:'Chole Bhature',hi:'छोले भटूरे'},price:70,veg:true,type:'Lunch',emoji:'🍲',ds:{en:'2 bhature with chole',hi:'2 भटूरे छोले के साथ'},deliveryOnly:false},
+  {id:'i3',nm:{en:'Masala Dosa',hi:'मसाला डोसा'},price:60,veg:true,type:'Morning Snacks',emoji:'🥞',ds:{en:'Crispy dosa, sambhar',hi:'कुरकुरा डोसा, सांभर'},deliveryOnly:false},
+  {id:'i4',nm:{en:'Chicken Biryani',hi:'चिकन बिरयानी'},price:140,veg:false,type:'Lunch',emoji:'🍚',ds:{en:'Hyderabadi, with raita',hi:'हैदराबादी, रायते के साथ'},deliveryOnly:false},
+  {id:'i5',nm:{en:'Samosa (2 pc)',hi:'समोसा (2 पीस)'},price:30,veg:true,type:'Evening Snacks',emoji:'🥟',ds:{en:'With mint chutney',hi:'पुदीना चटनी के साथ'},deliveryOnly:false},
+  {id:'i6',nm:{en:'Filter Coffee',hi:'फ़िल्टर कॉफ़ी'},price:25,veg:true,type:'Morning Snacks',emoji:'☕',ds:{en:'South-Indian style',hi:'दक्षिण भारतीय शैली'},deliveryOnly:true},
+  {id:'i7',nm:{en:'Paneer Roll',hi:'पनीर रोल'},price:80,veg:true,type:'Evening Snacks',emoji:'🌯',ds:{en:'Grilled paneer wrap',hi:'ग्रिल्ड पनीर रैप'},deliveryOnly:false},
+  {id:'i8',nm:{en:'Egg Curry',hi:'अंडा करी'},price:90,veg:false,type:'Lunch',emoji:'🍳',ds:{en:'2 eggs, gravy, rice',hi:'2 अंडे, ग्रेवी, चावल'},deliveryOnly:false},
+];
+var CAFETERIAS=['Main Block Cafeteria','Annexe Cafeteria','Library Building Café','Committee Block Mess'];
+var BUILDINGS=['Parliament House','Parliament Annexe','Library Building','Reception Office'];
+
+/* ---- state ---- */
+var cart={}; // id->qty
+var orderType='delivery';
+var menuFilter={veg:null,type:null};
+var orderSeq=1043;
+var liveOrders=[]; // shared across manager/kds/admin
+
+/* ---- helpers ---- */
+function money(n){return '₹'+n;}
+function cartCount(){var c=0;for(var k in cart)c+=cart[k];return c;}
+function cartTotal(){var s=0;for(var k in cart){var it=MENU.find(m=>m.id===k);if(it)s+=it.price*cart[k];}return s;}
+function nm(o){return o.nm?o.nm[L]||o.nm.en:'';}
+function ds(o){return o.ds?o.ds[L]||o.ds.en:'';}
+
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600);}
+function el(id){return document.getElementById(id);}
+
+/* ---- titles ---- */
+var titles={
+  'app-home':['Mobile App · End-user','Order Food'],
+  'app-cart':['Mobile App · End-user','Cart & Checkout'],
+  'app-orders':['Mobile App · End-user','Past Orders'],
+  'app-profile':['Mobile App · End-user','Profile'],
+  'mgr-dash':['Cafeteria Manager','Dashboard'],
+  'mgr-orders':['Cafeteria Manager','Order Management'],
+  'mgr-menu':['Cafeteria Manager','Weekly Menu'],
+  'mgr-tables':['Cafeteria Manager','Cafeteria Tables'],
+  'mgr-users':['Cafeteria Manager','Cafeteria Users'],
+  'mgr-reports':['Cafeteria Manager','Reports'],
+  'kds-board':['Kitchen Display System','Active Order Tickets'],
+  'adm-orders':['Admin Panel','Order Management'],
+  'adm-master':['Admin Panel','Master Data'],
+  'adm-cafeteria':['Admin Panel','Cafeteria Data'],
+  'adm-users':['Admin Panel','App Users'],
+  'adm-reports':['Admin Panel','Reports'],
+  'adm-settings':['Admin Panel','Settings'],
+};
+var MODE_OF={app:'app',mgr:'mgr',kds:'kds',admin:'admin'};
+var curScreen='app-home', curMode='app';
+
+function modeOfScreen(s){return s.split('-')[0];}
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+function goScreen(id){
+  curScreen=id;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.screen===id));
+  el('crumb').textContent=titles[id]?titles[id][0]:'';
+  el('ptitle').textContent=titles[id]?titles[id][1]:'';
+  el('content').innerHTML=render(id);
+  el('content').scrollTo&&window.scrollTo({top:0,behavior:'smooth'});
+  closeMenu();
+}
+function switchMode(m){
+  curMode=m;
+  ['app','mgr','kds','admin'].forEach(x=>{el('nav-'+x).style.display=x===m?'block':'none';});
+  document.querySelectorAll('.modepill button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+  var who={app:['RK','Rohit Kumar','End-user · Mobile'],mgr:['SM','Suman Mehta','Cafeteria Manager'],kds:['KD','Kitchen Display','Main Block Kitchen'],admin:['AD','Anjali Desai','Admin · Super Admin']}[m];
+  el('whoAv').textContent=who[0];el('whoName').textContent=who[1];el('whoRole').textContent=who[2];
+  var first={app:'app-home',mgr:'mgr-dash',kds:'kds-board',admin:'adm-orders'}[m];
+  goScreen(first);
+}
+function toggleMenu(){var s=el('sidebar'),o=el('sideOverlay');var open=s.classList.toggle('open');o.classList.toggle('show',open);}
+function closeMenu(){el('sidebar').classList.remove('open');el('sideOverlay').classList.remove('show');}
+document.addEventListener('click',function(e){var n=e.target.closest('.nav-item');if(n&&n.dataset.screen)goScreen(n.dataset.screen);});
+
+/* =========================================================
+   RENDER DISPATCH
+   ========================================================= */
+function render(id){
+  switch(id){
+    case 'app-home':return rAppHome();
+    case 'app-cart':return rAppCart();
+    case 'app-orders':return rAppOrders();
+    case 'app-profile':return rAppProfile();
+    case 'mgr-dash':return rMgrDash();
+    case 'mgr-orders':return rMgrOrders();
+    case 'mgr-menu':return rMgrMenu();
+    case 'mgr-tables':return rMgrTables();
+    case 'mgr-users':return rMgrUsers();
+    case 'mgr-reports':return rMgrReports();
+    case 'kds-board':return rKds();
+    case 'adm-orders':return rAdmOrders();
+    case 'adm-master':return rAdmMaster();
+    case 'adm-cafeteria':return rAdmCafeteria();
+    case 'adm-users':return rAdmUsers();
+    case 'adm-reports':return rAdmReports();
+    case 'adm-settings':return rAdmSettings();
+  }
+  return '';
+}
+
+/* =========================================================
+   MOBILE APP
+   ========================================================= */
+function phoneShell(inner,activeTab){
+  var tabs=[['home','🍽️','Order'],['cart','🛒','Cart'],['orders','📦','Orders'],['profile','👤','Profile']];
+  return '<div class="phone-stage"><div class="phone"><div class="phone-scr">'+
+    '<div class="ph-status"><span>9:41</span><span>📶 🔋</span></div>'+
+    '<div class="ph-top"><div class="greet"><small>'+(L==='en'?'Good afternoon':'नमस्ते')+'</small><b>Rohit Kumar</b></div>'+
+    '<div class="ph-lang"><button class="'+(L==='en'?'on':'')+'" onclick="setLang(\'en\')">EN</button><button class="'+(L==='hi'?'on':'')+'" onclick="setLang(\'hi\')">हिं</button></div></div>'+
+    '<div class="ph-body">'+inner+'</div>'+
+    cartBar(activeTab)+
+    '<div class="ph-tabbar">'+tabs.map(function(tb){return '<button class="ph-tab '+(tb[0]===activeTab?'on':'')+'" onclick="goScreen(\'app-'+tb[0]+'\')"><span class="i">'+tb[1]+'</span>'+tb[2]+'</button>';}).join('')+'</div>'+
+    '</div></div>'+
+    '<div style="max-width:300px"><div class="panel"><h3 style="margin-bottom:8px">📱 Mobile App</h3><p class="desc" style="margin:0">This is the end-user Android/iOS app. Switch order type (Delivery / Dining), filter the menu, add items and check out. Placing an order pushes it live to the Manager and KDS screens.</p></div>'+
+    '<div class="panel"><h3 style="margin-bottom:10px">Try this</h3><div style="font-size:13px;color:var(--text);line-height:2"><div>1. Add a few items to cart</div><div>2. Open <b>Cart</b> → place order</div><div>3. Switch to <b>Manager</b> / <b>KDS</b> to see it arrive</div></div></div></div>'+
+    '</div>';
+}
+function cartBar(activeTab){
+  if(activeTab!=='home'||cartCount()===0)return '';
+  return '<div class="ph-cartbar" onclick="goScreen(\'app-cart\')"><div><small>'+cartCount()+' item'+(cartCount()>1?'s':'')+' · '+orderType+'</small>'+t('cart')+'</div><div>'+money(cartTotal())+' →</div></div>';
+}
+function setLang(l){L=l;goScreen(curScreen);}
+
+function rAppHome(){
+  var inner='';
+  // upcoming order card (only delivery orders shown per BRD)
+  var up=liveOrders.find(o=>o.type==='delivery'&&o.status!=='Completed'&&o.status!=='Cancelled');
+  if(up){
+    var steps=['Placed','In process','Dispatched','Completed'];
+    var ci=steps.indexOf(up.status==='Order Received'?'Placed':up.status);
+    if(up.status==='Order Received')ci=0;
+    inner+='<div class="upcoming"><div class="uo-eyebrow">Upcoming delivery order</div><h4>#'+up.no+' · '+money(up.total)+'</h4>'+
+      '<div style="font-size:12px;color:#cdd9e8">'+up.items.map(i=>i.q+'× '+i.nm).join(', ')+'</div>'+
+      '<div class="uo-steps">'+steps.map(function(s,i){return (i?'<div class="ln '+(i<=ci?'on':'')+'"></div>':'')+'<div class="d '+(i<=ci?'done':'')+'">'+(i<ci?'✓':(i+1))+'</div>';}).join('')+'</div>'+
+      '<div style="display:flex;gap:8px;margin-top:10px"><button class="add-btn" style="background:rgba(255,255,255,.15);border-color:transparent;color:#fff" onclick="viewOrderDetail(\''+up.no+'\')">Order details</button></div></div>';
+  }
+  // order type
+  inner+='<div class="seg-type"><button class="'+(orderType==='delivery'?'on':'')+'" onclick="setType(\'delivery\')">🛵 '+t('delivery')+'</button><button class="'+(orderType==='dining'?'on':'')+'" onclick="setType(\'dining\')">🍴 '+t('dining')+'</button></div>';
+  // building / cafeteria selector
+  if(orderType==='delivery'){
+    inner+='<div class="ph-card" style="padding:11px 14px"><div style="font-size:11px;color:var(--muted);font-weight:700">DELIVER TO · BUILDING</div><div style="display:flex;align-items:center;justify-content:space-between;margin-top:3px"><b style="color:var(--ink)">Parliament House · Room 214</b><span style="color:var(--orange);font-size:18px">▾</span></div></div>';
+  } else {
+    inner+='<div class="ph-card" style="padding:11px 14px"><div style="font-size:11px;color:var(--muted);font-weight:700">NEAREST CAFETERIA</div><div style="display:flex;align-items:center;justify-content:space-between;margin-top:3px"><b style="color:var(--ink)">Main Block Cafeteria</b><span style="color:var(--orange);font-size:18px">▾</span></div></div>';
+  }
+  // filters
+  inner+='<div class="ph-filters">'+
+    chip('veg',menuFilter.veg===true,'<span class="veg-dot"></span> '+t('veg'))+
+    chip('nonveg',menuFilter.veg===false,'<span class="nonveg-dot"></span> '+t('nonveg'))+
+    chip('Morning Snacks',menuFilter.type==='Morning Snacks','Morning')+
+    chip('Lunch',menuFilter.type==='Lunch','Lunch')+
+    chip('Evening Snacks',menuFilter.type==='Evening Snacks','Evening')+
+    '</div>';
+  inner+='<div class="ph-sec-title"><span>Today\u2019s Menu</span><span style="color:var(--muted);font-weight:600;font-size:11px">'+new Date().toLocaleDateString('en-IN',{weekday:'long'})+'</span></div>';
+  // items
+  var shown=MENU.filter(function(m){
+    if(menuFilter.veg===true&&!m.veg)return false;
+    if(menuFilter.veg===false&&m.veg)return false;
+    if(menuFilter.type&&m.type!==menuFilter.type)return false;
+    if(orderType==='dining'&&m.deliveryOnly)return false;
+    return true;
+  });
+  shown.forEach(function(m){
+    var q=cart[m.id]||0;
+    inner+='<div class="ph-card"><div class="item-row"><div class="thumb">'+m.emoji+'</div>'+
+      '<div class="meta"><div class="nm"><span class="'+(m.veg?'veg-dot':'nonveg-dot')+'"></span> '+nm(m)+'</div>'+
+      '<div class="ds">'+ds(m)+' · '+m.type+'</div><div class="pr">'+money(m.price)+'</div></div>'+
+      (q>0?'<div class="qty"><button onclick="decItem(\''+m.id+'\')">−</button><span>'+q+'</span><button onclick="incItem(\''+m.id+'\')">+</button></div>'
+          :'<button class="add-btn" onclick="incItem(\''+m.id+'\')">ADD</button>')+
+      '</div></div>';
+  });
+  if(!shown.length)inner+='<div style="text-align:center;color:var(--muted);padding:30px 0">No items match these filters.</div>';
+  return phoneShell(inner,'home');
+}
+function chip(val,on,label){return '<button class="chip '+(on?'on':'')+'" onclick="toggleFilter(\''+val+'\')">'+label+'</button>';}
+function toggleFilter(v){
+  if(v==='veg')menuFilter.veg=menuFilter.veg===true?null:true;
+  else if(v==='nonveg')menuFilter.veg=menuFilter.veg===false?null:false;
+  else menuFilter.type=menuFilter.type===v?null:v;
+  goScreen('app-home');
+}
+function setType(tp){orderType=tp;goScreen('app-home');}
+function incItem(id){cart[id]=(cart[id]||0)+1;goScreen(curScreen);}
+function decItem(id){if(cart[id]){cart[id]--;if(cart[id]<=0)delete cart[id];}goScreen(curScreen);}
+
+function rAppCart(){
+  var inner='';
+  if(cartCount()===0){
+    inner='<div style="text-align:center;padding:60px 20px"><div style="font-size:48px">🛒</div><h4 style="color:var(--ink);margin:12px 0 6px">Your cart is empty</h4><p style="color:var(--muted);font-size:13px;margin-bottom:18px">Add items from the menu to place an order.</p><button class="btn btn-pri" onclick="goScreen(\'app-home\')">Browse menu</button></div>';
+    return phoneShell(inner,'cart');
+  }
+  inner+='<div class="ph-sec-title"><span>Order summary</span><span class="tag '+(orderType==='delivery'?'orange':'navy')+'">'+(orderType==='delivery'?'🛵 Delivery':'🍴 Dining')+'</span></div>';
+  inner+='<div class="ph-card">';
+  for(var k in cart){var m=MENU.find(x=>x.id===k);inner+='<div class="item-row" style="margin-bottom:10px"><div class="thumb">'+m.emoji+'</div><div class="meta"><div class="nm"><span class="'+(m.veg?'veg-dot':'nonveg-dot')+'"></span> '+nm(m)+'</div><div class="ds">'+money(m.price)+' each</div></div><div class="qty"><button onclick="decItem(\''+k+'\')">−</button><span>'+cart[k]+'</span><button onclick="incItem(\''+k+'\')">+</button></div></div>';}
+  inner+='</div>';
+  inner+='<div class="ph-card"><div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px">'+(orderType==='delivery'?'DELIVERY LOCATION':'DINING AT')+'</div><b style="color:var(--ink)">'+(orderType==='delivery'?'Parliament House · Room 214':'Main Block Cafeteria · Table 7')+'</b>';
+  if(orderType==='delivery')inner+='<div class="fld" style="margin-top:10px;margin-bottom:0"><input placeholder="Add a note (optional)" id="ordNote"></div>';
+  inner+='</div>';
+  var sub=cartTotal(),tax=Math.round(sub*0.05);
+  inner+='<div class="ph-card"><div class="pay-line"><span>Item total</span><span>'+money(sub)+'</span></div><div class="pay-line"><span>GST (5%)</span><span>'+money(tax)+'</span></div><div class="pay-line total"><span>To pay</span><span>'+money(sub+tax)+'</span></div></div>';
+  inner+='<div style="font-size:11px;color:var(--muted);text-align:center;margin:10px 0">You\u2019ll be redirected to SBI payment gateway to pay online.</div>';
+  inner+='<button class="btn btn-pri btn-block" onclick="placeOrder()">Confirm & '+t('pay')+' '+money(sub+tax)+'</button>';
+  return phoneShell(inner,'cart');
+}
+function placeOrder(){
+  var sub=cartTotal(),tax=Math.round(sub*0.05),total=sub+tax;
+  var items=[];for(var k in cart){var m=MENU.find(x=>x.id===k);items.push({nm:nm(m),q:cart[k],price:m.price,veg:m.veg});}
+  orderSeq++;
+  var o={no:'ORD-'+orderSeq,type:orderType,items:items,total:total,status:'Order Received',
+    cafeteria:orderType==='dining'?'Main Block Cafeteria':'Parliament House',
+    location:orderType==='delivery'?'Room 214':'Table 7',
+    placed:new Date().toLocaleString('en-IN',{hour:'2-digit',minute:'2-digit'}),rating:null,kds:'new'};
+  liveOrders.unshift(o);
+  cart={};
+  // simulate payment redirect + confirmation
+  toast('Redirecting to SBI payment gateway…');
+  setTimeout(function(){toast('✓ Payment successful · Order '+o.no+' placed');goScreen('app-orders');},1100);
+}
+
+function rAppOrders(){
+  var inner='<div class="ph-sec-title"><span>Your orders</span></div>';
+  var all=liveOrders.concat(SEED_PAST);
+  if(!all.length){inner+='<div style="text-align:center;color:var(--muted);padding:40px 0">No orders yet.</div>';return phoneShell(inner,'orders');}
+  all.forEach(function(o){
+    var st=statusTag(o.status);
+    inner+='<div class="ph-card" onclick="viewOrderDetail(\''+o.no+'\')" style="cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center"><b style="color:var(--ink)">#'+o.no+'</b><span class="tag '+st[1]+'">'+o.status+'</span></div>'+
+      '<div style="font-size:12.5px;color:var(--muted);margin:6px 0">'+o.items.map(i=>i.q+'× '+i.nm).join(', ')+'</div>'+
+      '<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:11.5px;color:var(--muted)">'+(o.type==='delivery'?'🛵 Delivery':'🍴 Dining')+' · '+(o.placed||o.date||'')+'</span><b style="color:var(--ink)">'+money(o.total)+'</b></div></div>';
+  });
+  return phoneShell(inner,'orders');
+}
+function statusTag(s){
+  var map={'Order Received':['Order Received','blue'],'Order Placed':['Order Placed','blue'],'In process':['In process','amber'],'Dispatched':['Dispatched','orange'],'Completed':['Completed','green'],'Complete':['Completed','green'],'Cancelled':['Cancelled','red']};
+  return map[s]||[s,'grey'];
+}
+function viewOrderDetail(no){
+  var o=liveOrders.concat(SEED_PAST).find(x=>x.no===no);if(!o)return;
+  var st=statusTag(o.status);
+  var body='<div class="ld-row"><span class="ld-l">Order number</span><span class="ld-v">#'+o.no+'</span></div>'+
+    '<div class="ld-row"><span class="ld-l">Status</span><span class="ld-v"><span class="tag '+st[1]+'">'+o.status+'</span></span></div>'+
+    '<div class="ld-row"><span class="ld-l">Type</span><span class="ld-v">'+(o.type==='delivery'?'Delivery':'Dining')+'</span></div>'+
+    '<div class="ld-row"><span class="ld-l">'+(o.type==='delivery'?'Delivery to':'Dining at')+'</span><span class="ld-v">'+(o.cafeteria||'')+(o.location?' · '+o.location:'')+'</span></div>'+
+    '<div class="ld-row"><span class="ld-l">Placed at</span><span class="ld-v">'+(o.placed||o.date||'')+'</span></div>';
+  body+='<div class="ld-sec">Items</div>';
+  o.items.forEach(function(i){body+='<div class="ld-row"><span class="ld-l"><span class="'+(i.veg?'veg-dot':'nonveg-dot')+'" style="display:inline-grid;vertical-align:middle"></span> '+i.q+'× '+i.nm+'</span><span class="ld-v">'+money((i.price||0)*i.q)+'</span></div>';});
+  body+='<div class="ld-row"><span class="ld-l"><b>Total</b></span><span class="ld-v">'+money(o.total)+'</span></div>';
+  if(o.type==='dining'&&o.status!=='Cancelled'){
+    body+='<div class="ld-sec">Dining QR</div><div style="text-align:center"><div class="qr-box"></div><div style="font-size:12px;color:var(--muted)">Show this at '+(o.cafeteria||'the cafeteria')+'</div></div>';
+  }
+  body+='<div class="ld-sec">Actions</div><div style="display:flex;gap:8px;flex-wrap:wrap">';
+  if(o.status!=='Cancelled')body+='<button class="btn btn-out btn-sm" onclick="toast(\'Invoice downloaded (demo)\')">⬇ Download invoice</button>';
+  body+='<button class="btn btn-out btn-sm" onclick="toast(\'Calling '+(o.type==='delivery'?'building':'cafeteria')+'…\')">📞 Contact '+(o.type==='delivery'?'building':'cafeteria')+'</button>';
+  body+='</div>';
+  if(o.status==='Cancelled'&&o.cancelReason)body+='<div class="notice warn" style="margin-top:14px"><span>⚠</span><div>Cancelled: '+o.cancelReason+'</div></div>';
+  if(o.status==='Completed')body+='<div class="ld-sec">Rate your experience</div><div style="font-size:26px;letter-spacing:4px;cursor:pointer" onclick="toast(\'Thanks for your rating!\')">★★★★★</div>';
+  openDrawer('Order #'+o.no, 'Order detail', body);
+}
+var SEED_PAST=[
+  {no:'ORD-1041',type:'dining',items:[{nm:'Veg Thali',q:1,price:90,veg:true},{nm:'Filter Coffee',q:1,price:25,veg:true}],total:121,status:'Completed',cafeteria:'Main Block Cafeteria',location:'Table 4',date:'Yesterday 1:20 PM',rating:5},
+  {no:'ORD-1038',type:'delivery',items:[{nm:'Chicken Biryani',q:1,price:140,veg:false}],total:147,status:'Cancelled',cafeteria:'Parliament House',location:'Room 214',date:'2 days ago',cancelReason:'Item out of stock'},
+];
+
+function rAppProfile(){
+  var inner='<div class="ph-card"><div style="display:flex;align-items:center;gap:13px"><div style="width:54px;height:54px;border-radius:50%;background:var(--orange-light);color:var(--orange-d);display:grid;place-items:center;font-weight:800;font-size:20px">RK</div><div><b style="color:var(--ink);font-size:16px">Rohit Kumar</b><div style="font-size:12.5px;color:var(--muted)">+91 98xxxxxx21</div><div style="font-size:12.5px;color:var(--muted)">rohit.k@sansad.example</div></div></div></div>';
+  inner+='<div class="ph-card"><div class="ph-sec-title">Account</div>'+
+    pRow('🏢','Building & delivery room','Parliament House · 214')+
+    pRow('📱','Update phone number','via OTP')+
+    pRow('✉️','Add / update email','rohit.k@sansad.example')+
+    pRow('🌐','App language',L==='en'?'English':'हिन्दी')+
+    '</div>';
+  inner+='<div class="ph-card"><div class="ph-sec-title">More</div>'+
+    pRow('📄','Terms of Use','')+pRow('❓','FAQ','')+pRow('⭐','Review on store','')+
+    '</div>';
+  inner+='<button class="btn btn-out btn-block" style="margin-bottom:10px" onclick="toast(\'Logged out (demo)\')">Logout</button>';
+  inner+='<button class="btn btn-block" style="background:var(--red-light);color:var(--red)" onclick="toast(\'Account deletion requires confirmation (demo)\')">Delete account</button>';
+  return phoneShell(inner,'profile');
+}
+function pRow(ic,label,val){return '<div class="list-row"><div class="li"><div class="ic-c">'+ic+'</div><div><div style="font-weight:600;color:var(--ink);font-size:13.5px">'+label+'</div>'+(val?'<div style="font-size:11.5px;color:var(--muted)">'+val+'</div>':'')+'</div></div><span style="color:var(--muted-2)">›</span></div>';}
+
+/* =========================================================
+   shared drawer
+   ========================================================= */
+function openDrawer(title,eyebrow,bodyHtml){
+  el('dwTitle').textContent=title;el('dwEyebrow').textContent=eyebrow;el('dwBody').innerHTML=bodyHtml;
+  el('drawerOverlay').classList.add('show');var d=el('drawer');d.classList.add('open');d.setAttribute('aria-hidden','false');
+}
+function closeDrawer(){el('drawerOverlay').classList.remove('show');var d=el('drawer');d.classList.remove('open');d.setAttribute('aria-hidden','true');}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer();});
+
+/* =========================================================
+   CAFETERIA MANAGER
+   ========================================================= */
+function mgrOrderList(){
+  // manager sees live orders + a couple seeded
+  return liveOrders.concat(SEED_MGR);
+}
+var SEED_MGR=[
+  {no:'ORD-1042',type:'dining',items:[{nm:'Masala Dosa',q:2,price:60,veg:true}],total:126,status:'In process',cafeteria:'Main Block Cafeteria',location:'Table 9',placed:'12:48 PM',rating:null,kds:'prep'},
+  {no:'ORD-1040',type:'delivery',items:[{nm:'Paneer Roll',q:3,price:80,veg:true}],total:252,status:'Dispatched',cafeteria:'Parliament House',location:'Room 118',placed:'12:30 PM',rating:null,kds:'ready'},
+  {no:'ORD-1037',type:'dining',items:[{nm:'Veg Thali',q:1,price:90,veg:true}],total:95,status:'Completed',cafeteria:'Main Block Cafeteria',location:'Table 2',placed:'11:55 AM',rating:4,kds:'done'},
+];
+
+function rMgrDash(){
+  var orders=mgrOrderList();
+  var received=orders.filter(o=>o.status==='Order Received').length;
+  var prep=orders.filter(o=>o.status==='In process').length;
+  var done=orders.filter(o=>o.status==='Completed').length;
+  var sales=orders.filter(o=>o.status!=='Cancelled').reduce((s,o)=>s+o.total,0);
+  var h='<div class="kpis">'+
+    kpi('Orders today',orders.length,'','New '+received)+
+    kpi('In kitchen',prep,'amber','being prepared')+
+    kpi('Completed',done,'green','served today')+
+    kpi('Sales today','₹'+sales.toLocaleString('en-IN'),'blue','online orders')+
+    '</div>';
+  h+='<div class="row2">'+
+    '<div class="panel"><div class="panel-head"><h3>Hourly order volume</h3><span class="tag green">● Live</span></div>'+
+      bars([['9a',20],['10a',45],['11a',60],['12p',95],['1p',80],['2p',55],['3p',35]])+'</div>'+
+    '<div class="panel"><h3 style="margin-bottom:14px">Top items today</h3>'+
+      miniStat('🍛','Veg Thali','24 orders','₹2,160')+
+      miniStat('🥞','Masala Dosa','18 orders','₹1,080')+
+      miniStat('🍚','Chicken Biryani','12 orders','₹1,680')+
+      miniStat('☕','Filter Coffee','30 orders','₹750')+'</div></div>';
+  h+='<div class="panel"><div class="panel-head"><h3>Live orders</h3><button class="btn btn-out btn-sm" onclick="goScreen(\'mgr-orders\')">Manage all →</button></div>'+orderTable(orders.slice(0,5),'mgr')+'</div>';
+  return h;
+}
+
+function rMgrOrders(){
+  var orders=mgrOrderList();
+  var h='<div class="notice"><span>ⓘ</span><div>New online orders arrive here in real time. Update status as the kitchen progresses: <b>Received → In process → Dispatched → Completed</b>. A cancelled order notifies the end-user.</div></div>';
+  h+='<div class="panel"><div class="panel-head"><h3>Order management</h3>'+
+    '<div class="seg" id="mgrSeg"><button class="on" onclick="filterMgr(this,\'all\')">All</button><button onclick="filterMgr(this,\'Order Received\')">Received</button><button onclick="filterMgr(this,\'In process\')">In process</button><button onclick="filterMgr(this,\'Dispatched\')">Dispatched</button><button onclick="filterMgr(this,\'Completed\')">Completed</button></div></div>';
+  h+='<div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap"><input placeholder="Search by order #" style="flex:1;min-width:160px;padding:9px 13px;border:1px solid var(--line-2);border-radius:var(--r-ctrl);font-size:13px" oninput="searchMgr(this.value)"><button class="btn btn-out btn-sm">🛵 Delivery</button><button class="btn btn-out btn-sm">🍴 Dining</button></div>';
+  h+='<div id="mgrOrderBody">'+orderTable(orders,'mgr')+'</div></div>';
+  return h;
+}
+function filterMgr(btn,st){
+  document.querySelectorAll('#mgrSeg button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  var orders=mgrOrderList().filter(o=>st==='all'||o.status===st);
+  el('mgrOrderBody').innerHTML=orderTable(orders,'mgr');
+}
+function searchMgr(v){
+  var orders=mgrOrderList().filter(o=>!v||o.no.toLowerCase().includes(v.toLowerCase()));
+  el('mgrOrderBody').innerHTML=orderTable(orders,'mgr');
+}
+
+function orderTable(orders,who){
+  if(!orders.length)return '<div style="text-align:center;color:var(--muted);padding:30px 0">No orders in this view.</div>';
+  var rows=orders.map(function(o){
+    var st=statusTag(o.status);
+    var act='';
+    if(who==='mgr'){
+      if(o.status==='Order Received')act='<button class="btn btn-amber btn-sm" onclick="advanceOrder(\''+o.no+'\',\'In process\')">Start preparing</button>';
+      else if(o.status==='In process')act='<button class="btn btn-pri btn-sm" onclick="advanceOrder(\''+o.no+'\',\'Dispatched\')">Mark dispatched</button>';
+      else if(o.status==='Dispatched')act='<button class="btn btn-green btn-sm" onclick="advanceOrder(\''+o.no+'\',\'Completed\')">Complete</button>';
+      else act='<button class="btn btn-out btn-sm" onclick="mgrViewOrder(\''+o.no+'\')">View</button>';
+    } else {
+      act='<button class="btn btn-out btn-sm" onclick="mgrViewOrder(\''+o.no+'\')">View</button>';
+    }
+    return '<tr><td><b>#'+o.no+'</b></td><td>'+(o.type==='delivery'?'🛵 Delivery':'🍴 Dining')+'</td><td>'+(o.location||'')+'</td><td>'+o.items.reduce((s,i)=>s+i.q,0)+' items</td><td><b>'+money(o.total)+'</b></td><td><span class="tag '+st[1]+'">'+o.status+'</span></td><td class="act">'+act+'</td></tr>';
+  }).join('');
+  return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Order</th><th>Type</th><th>Location</th><th>Items</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function advanceOrder(no,to){
+  var o=liveOrders.concat(SEED_MGR).find(x=>x.no===no);if(!o)return;
+  o.status=to;
+  o.kds=to==='In process'?'prep':to==='Dispatched'?'ready':to==='Completed'?'done':o.kds;
+  toast('Order #'+no+' → '+to);
+  goScreen(curScreen);
+}
+function mgrViewOrder(no){
+  var o=mgrOrderList().find(x=>x.no===no);if(!o)return;
+  var st=statusTag(o.status);
+  var body='<div class="ld-row"><span class="ld-l">Order</span><span class="ld-v">#'+o.no+'</span></div>'+
+    '<div class="ld-row"><span class="ld-l">Status</span><span class="ld-v"><span class="tag '+st[1]+'">'+o.status+'</span></span></div>'+
+    '<div class="ld-row"><span class="ld-l">Type</span><span class="ld-v">'+(o.type==='delivery'?'Delivery':'Dining')+'</span></div>'+
+    '<div class="ld-row"><span class="ld-l">Location</span><span class="ld-v">'+(o.location||'')+'</span></div>'+
+    '<div class="ld-row"><span class="ld-l">Placed</span><span class="ld-v">'+(o.placed||'')+'</span></div>'+
+    (o.rating?'<div class="ld-row"><span class="ld-l">User rating</span><span class="ld-v">'+'★'.repeat(o.rating)+'</span></div>':'');
+  body+='<div class="ld-sec">Items</div>';
+  o.items.forEach(i=>{body+='<div class="ld-row"><span class="ld-l">'+i.q+'× '+i.nm+'</span><span class="ld-v">'+money((i.price||0)*i.q)+'</span></div>';});
+  body+='<div class="ld-row"><span class="ld-l"><b>Total</b></span><span class="ld-v">'+money(o.total)+'</span></div>';
+  body+='<div class="ld-sec">Update status</div><div style="display:flex;gap:8px;flex-wrap:wrap">';
+  ['In process','Dispatched','Completed'].forEach(s=>{body+='<button class="btn btn-out btn-sm" onclick="advanceOrder(\''+o.no+'\',\''+s+'\');closeDrawer()">'+s+'</button>';});
+  body+='<button class="btn btn-red btn-sm" onclick="cancelOrder(\''+o.no+'\')">Cancel order</button></div>';
+  body+='<div style="margin-top:14px"><button class="btn btn-out btn-sm" onclick="toast(\'Invoice generated (demo)\')">⬇ Download invoice</button></div>';
+  openDrawer('Order #'+o.no,'Manage order',body);
+}
+function cancelOrder(no){
+  var o=liveOrders.concat(SEED_MGR).find(x=>x.no===no);if(!o)return;
+  o.status='Cancelled';o.cancelReason='Item out of stock';o.kds='done';
+  toast('Order #'+no+' cancelled · end-user notified');
+  closeDrawer();goScreen(curScreen);
+}
+
+function rMgrMenu(){
+  var days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  var h='<div class="panel"><div class="panel-head"><h3>Weekly menu · Main Block Cafeteria</h3><button class="btn btn-pri btn-sm" onclick="toast(\'Menu saved (demo)\')">Save menu</button></div>';
+  h+='<div class="desc">Build the weekly menu by day and meal type. Set inventory and per-order limit for each item. Items can be marked out of stock; a whole meal can be made inactive.</div>';
+  h+='<div class="seg" style="margin-bottom:16px" id="dayseg">'+days.map((d,i)=>'<button class="'+(i===0?'on':'')+'" onclick="pickDay(this)">'+d+'</button>').join('')+'</div>';
+  ['Morning Snacks','Lunch','Evening Snacks'].forEach(function(mt){
+    h+='<div style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="color:var(--ink)">'+mt+'</b><label style="font-size:12px;color:var(--muted)"><input type="checkbox" checked> Active</label></div>';
+    h+='<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Item</th><th>Price</th><th>Inventory</th><th>Per-order limit</th><th>Status</th></tr></thead><tbody>';
+    MENU.filter(m=>m.type===mt).forEach(function(m){
+      h+='<tr><td><b><span class="'+(m.veg?'veg-dot':'nonveg-dot')+'" style="display:inline-grid;vertical-align:middle"></span> '+nm(m)+'</b></td><td>'+money(m.price)+'</td><td><input value="50" style="width:70px;padding:6px 10px;border:1px solid var(--line-2);border-radius:8px"></td><td><input value="5" style="width:60px;padding:6px 10px;border:1px solid var(--line-2);border-radius:8px"></td><td><button class="btn btn-out btn-sm" onclick="toast(\'Marked out of stock (demo)\')">Out of stock</button></td></tr>';
+    });
+    h+='</tbody></table></div></div>';
+  });
+  h+='</div>';
+  return h;
+}
+function pickDay(btn){document.querySelectorAll('#dayseg button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');}
+
+function rMgrTables(){
+  var h='<div class="panel"><div class="panel-head"><h3>Cafeteria tables</h3><span class="tag navy">Main Block Cafeteria</span></div><div class="desc">Update table availability for dining orders.</div><div class="row3">';
+  for(var i=1;i<=12;i++){
+    var busy=[3,7,9].includes(i);
+    h+='<div class="panel" style="margin:0;text-align:center;border-color:'+(busy?'var(--amber)':'var(--green)')+'"><div style="font-size:26px">🪑</div><b style="color:var(--ink)">Table '+i+'</b><div style="margin:8px 0"><span class="tag '+(busy?'amber':'green')+'">'+(busy?'Occupied':'Available')+'</span></div><button class="btn btn-out btn-sm" onclick="toast(\'Table '+i+' status updated (demo)\')">Toggle</button></div>';
+  }
+  h+='</div></div>';return h;
+}
+
+function rMgrUsers(){
+  var users=[['Suman Mehta','Manager','suman.m@sansad.example','Active'],['Vijay Rana','Kitchen user','vijay.r@sansad.example','Active'],['Asha Gupta','Kitchen Supervisor','asha.g@sansad.example','Active'],['Imran Sheikh','Cashier','imran.s@sansad.example','Inactive']];
+  var h='<div class="panel"><div class="panel-head"><h3>Cafeteria users</h3><span class="tag grey">View only · roles assigned by Admin</span></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Name</th><th>Role</th><th>Email</th><th>Status</th></tr></thead><tbody>';
+  users.forEach(u=>{h+='<tr><td><b>'+u[0]+'</b></td><td>'+u[1]+'</td><td>'+u[2]+'</td><td><span class="tag '+(u[3]==='Active'?'green':'grey')+'">'+u[3]+'</span></td></tr>';});
+  h+='</tbody></table></div></div>';return h;
+}
+
+function rMgrReports(){
+  var h='<div class="panel"><h3 style="margin-bottom:6px">Reports</h3><div class="desc">Generate and download reports in PDF / Excel. Filter by order type.</div><div class="row2">';
+  [['Item-wise sale report','Counter-wise item sales for the period'],['Cancelled order report','All cancelled orders with reasons']].forEach(function(r){
+    h+='<div class="panel" style="margin:0"><h3 style="font-size:15px;margin-bottom:6px">'+r[0]+'</h3><p class="desc" style="margin-bottom:14px">'+r[1]+'</p><div class="fld"><label>Order type</label><select><option>All</option><option>Dining</option><option>Delivery</option></select></div><div style="display:flex;gap:8px"><button class="btn btn-pri btn-sm" onclick="toast(\'PDF generated (demo)\')">⬇ PDF</button><button class="btn btn-out btn-sm" onclick="toast(\'Excel generated (demo)\')">⬇ Excel</button></div></div>';
+  });
+  h+='</div></div>';return h;
+}
+
+function kpi(lbl,n,cls,sub){return '<div class="kpi '+(cls||'')+'"><div class="lbl">'+lbl+'</div><div class="n">'+n+'</div>'+(sub?'<div class="sub">'+sub+'</div>':'')+'</div>';}
+function bars(data){var max=Math.max.apply(null,data.map(d=>d[1]));return '<div class="bars">'+data.map(d=>'<div class="bar-col"><div class="bv" style="height:'+(d[1]/max*100)+'%"></div><div class="bl">'+d[0]+'</div></div>').join('')+'</div>';}
+function miniStat(ic,nm,sub,amt){return '<div class="mini-stat"><div class="mi" style="background:var(--orange-light)">'+ic+'</div><div style="flex:1"><b style="color:var(--ink);font-size:13.5px">'+nm+'</b><div style="font-size:11.5px;color:var(--muted)">'+sub+'</div></div><b style="color:var(--ink)">'+amt+'</b></div>';}
+
+/* =========================================================
+   KITCHEN DISPLAY SYSTEM
+   ========================================================= */
+function rKds(){
+  var orders=mgrOrderList().filter(o=>o.status==='Order Received'||o.status==='In process'||o.status==='Dispatched');
+  var h='<div class="kds"><div class="kds-head"><div><h2>🔥 Kitchen Display · Main Block</h2><div class="kds-legend"><span><span style="width:12px;height:12px;border-radius:3px;background:var(--blue);display:inline-block"></span> New</span><span><span style="width:12px;height:12px;border-radius:3px;background:var(--amber);display:inline-block"></span> Preparing</span><span><span style="width:12px;height:12px;border-radius:3px;background:var(--green);display:inline-block"></span> Ready</span></div></div><div class="clock" id="kdsClock">--:--</div></div>';
+  if(!orders.length)h+='<div style="color:#7da2c9;text-align:center;padding:50px 0">No active tickets. New orders appear here automatically.</div>';
+  h+='<div class="kds-grid">';
+  orders.forEach(function(o){
+    var state=o.status==='Order Received'?'new':o.status==='In process'?'prep':'ready';
+    var mins=Math.floor(Math.random()*8)+1;
+    h+='<div class="ticket '+state+'"><div class="ticket-h"><b>#'+o.no.replace('ORD-','')+'</b><span class="tkr-time">'+mins+':0'+(Math.floor(Math.random()*6))+'</span></div>'+
+      '<div class="ticket-meta"><span>'+(o.type==='delivery'?'🛵 '+o.location:'🍴 '+o.location)+'</span><span>'+(o.placed||'')+'</span></div>'+
+      '<div class="ticket-body">'+o.items.map(i=>'<div class="ti"><span>'+i.nm+'</span><span class="q">×'+i.q+'</span></div>').join('')+'</div>'+
+      '<div class="ticket-foot">'+
+      (state==='new'?'<button class="kds-btn start" onclick="advanceOrder(\''+o.no+'\',\'In process\')">▶ Start preparing</button>':
+       state==='prep'?'<button class="kds-btn ready" onclick="advanceOrder(\''+o.no+'\',\'Dispatched\')">✓ Mark ready</button>':
+       '<button class="kds-btn done">Ready · awaiting pickup</button>')+
+      '</div></div>';
+  });
+  h+='</div></div>';
+  setTimeout(startKdsClock,50);
+  return h;
+}
+function startKdsClock(){var c=el('kdsClock');if(!c)return;function tick(){if(!document.getElementById('kdsClock'))return;c.textContent=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});}tick();clearInterval(window._kdsT);window._kdsT=setInterval(tick,1000);}
+
+/* =========================================================
+   ADMIN PANEL
+   ========================================================= */
+function rAdmOrders(){
+  var orders=mgrOrderList();
+  var h='<div class="kpis">'+
+    kpi('Online orders',orders.length,'','across cafeterias')+
+    kpi('Order placed',orders.filter(o=>o.status==='Order Received').length,'blue','new')+
+    kpi('Completed',orders.filter(o=>o.status==='Completed').length,'green','today')+
+    kpi('Cancelled',orders.filter(o=>o.status==='Cancelled').length,'amber','today')+'</div>';
+  h+='<div class="panel"><div class="panel-head"><h3>All online orders</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><select style="padding:8px 12px;border:1px solid var(--line-2);border-radius:var(--r-ctrl);font-size:12.5px"><option>All cafeterias</option>'+CAFETERIAS.map(c=>'<option>'+c+'</option>').join('')+'</select><select style="padding:8px 12px;border:1px solid var(--line-2);border-radius:var(--r-ctrl);font-size:12.5px"><option>All buildings</option>'+BUILDINGS.map(b=>'<option>'+b+'</option>').join('')+'</select></div></div>';
+  h+=orderTable(orders,'admin')+'</div>';
+  return h;
+}
+
+function rAdmMaster(){
+  var tabs=[['buildings','Buildings'],['rooms','Building Rooms'],['itemtypes','Item Types'],['items','Menu Items'],['menutypes','Menu Types'],['cafeterias','Cafeterias']];
+  var h='<div class="panel"><div class="panel-head"><h3>Master data</h3><div class="seg" id="masterSeg">'+tabs.map((t,i)=>'<button class="'+(i===0?'on':'')+'" onclick="masterTab(this,\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div></div><div id="masterBody">'+masterContent('buildings')+'</div></div>';
+  return h;
+}
+function masterTab(btn,t){document.querySelectorAll('#masterSeg button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');el('masterBody').innerHTML=masterContent(t);}
+function masterContent(t){
+  if(t==='buildings'){
+    var rows=BUILDINGS.map((b,i)=>'<tr><td><b>BLD-'+(101+i)+'</b></td><td>'+b+'</td><td><span class="tag green">Active</span></td><td><button class="btn btn-out btn-sm">Edit</button></td></tr>').join('');
+    return mdHead('Add building','Code · name')+'<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Code</th><th>Name</th><th>Status</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  }
+  if(t==='rooms'){
+    var data=[['Parliament House','214','Yes'],['Parliament House','118','Yes'],['Library Building','G-04','No'],['Parliament Annexe','305','Yes']];
+    var rows=data.map(r=>'<tr><td>'+r[0]+'</td><td><b>'+r[1]+'</b></td><td><span class="tag '+(r[2]==='Yes'?'green':'grey')+'">'+(r[2]==='Yes'?'Delivery allowed':'No delivery')+'</span></td><td><span class="tag green">Active</span></td></tr>').join('');
+    return mdHead('Add room','Building · room · delivery allowed')+'<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Building</th><th>Room</th><th>Delivery</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  }
+  if(t==='itemtypes'){
+    var types=['Veg','Non-veg','Beverage','Snack','Combo'];
+    var rows=types.map((x,i)=>'<tr><td><b>IT-'+(10+i)+'</b></td><td>'+x+'</td><td><span class="tag green">Active</span></td></tr>').join('');
+    return mdHead('Add item type','Name')+'<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Code</th><th>Type</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  }
+  if(t==='items'){
+    var rows=MENU.map(m=>'<tr><td><b>'+m.id.toUpperCase()+'</b></td><td><span class="'+(m.veg?'veg-dot':'nonveg-dot')+'" style="display:inline-grid;vertical-align:middle"></span> '+nm(m)+'</td><td>'+money(m.price)+'</td><td>'+m.type+'</td><td>'+(m.deliveryOnly?'<span class="tag orange">Delivery only</span>':'<span class="tag grey">Both</span>')+'</td><td><span class="tag green">Active</span></td></tr>').join('');
+    return mdHead('Add menu item','Code · name · price · tax · type · location · meal type')+'<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Code</th><th>Item</th><th>Price</th><th>Meal</th><th>Availability</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  }
+  if(t==='menutypes'){
+    var data=[['Morning Snacks','7:30 AM','10:30 AM'],['Lunch','12:00 PM','3:30 PM'],['Evening Snacks','4:00 PM','6:30 PM']];
+    var rows=data.map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td><button class="btn btn-out btn-sm">Edit times</button></td></tr>').join('');
+    return mdHead('Set meal windows','Start & end time per meal')+'<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Menu type</th><th>Start</th><th>End</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  }
+  if(t==='cafeterias'){
+    var rows=CAFETERIAS.map((c,i)=>'<tr><td><b>CAF-'+(20+i)+'</b></td><td>'+c+'</td><td>'+BUILDINGS[i%BUILDINGS.length]+'</td><td>'+(i<3?'<span class="tag green">Delivery on</span>':'<span class="tag grey">Dining only</span>')+'</td><td><span class="tag green">Active</span></td></tr>').join('');
+    return mdHead('Add cafeteria','Code · name · building · room · helpline · delivery flag')+'<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Code</th><th>Name</th><th>Building</th><th>Delivery</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  }
+  return '';
+}
+function mdHead(btn,hint){return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px"><span class="desc" style="margin:0">'+hint+'</span><button class="btn btn-pri btn-sm" onclick="toast(\'Form opened (demo)\')">+ '+btn+'</button></div>';}
+
+function rAdmCafeteria(){
+  var h='<div class="panel"><div class="panel-head"><h3>Cafeteria data</h3><select style="padding:8px 14px;border:1px solid var(--line-2);border-radius:var(--r-ctrl);font-size:12.5px">'+CAFETERIAS.map(c=>'<option>'+c+'</option>').join('')+'</select></div>';
+  h+='<div class="desc">Manage the selected cafeteria\u2019s weekly menu and its users. Mirrors what the Cafeteria Manager can do, with full admin control.</div>';
+  h+='<div class="row2"><div class="panel" style="margin:0"><h3 style="font-size:15px;margin-bottom:12px">Weekly menu</h3><p class="desc">Create the weekly menu: pick day → meal type → items, then set inventory & per-order limit.</p><button class="btn btn-pri btn-sm" onclick="goScreen(\'mgr-menu\')">Open menu builder →</button></div>';
+  h+='<div class="panel" style="margin:0"><h3 style="font-size:15px;margin-bottom:12px">Cafeteria users</h3><p class="desc">Add users and assign roles: Manager, Kitchen user. (Kitchen Supervisor, Cashier, F&amp;B Supervisor roles to be finalised.)</p><button class="btn btn-pri btn-sm" onclick="admAddCafUser()">+ Add cafeteria user</button></div></div></div>';
+  return h;
+}
+function admAddCafUser(){
+  var body='<div class="fld"><label>Full name</label><input placeholder="Name"></div><div class="fld"><label>Email</label><input placeholder="email@sansad.example"></div><div class="fld"><label>Assign role</label><select><option>Manager</option><option>Kitchen user</option><option>Kitchen Supervisor (TBD)</option><option>Cashier (TBD)</option><option>F&B Supervisor (TBD)</option></select></div><div class="fld"><label>Cafeteria</label><select>'+CAFETERIAS.map(c=>'<option>'+c+'</option>').join('')+'</select></div><button class="btn btn-pri btn-block" onclick="toast(\'Cafeteria user added (demo)\');closeDrawer()">Add user</button>';
+  openDrawer('Add cafeteria user','Cafeteria data',body);
+}
+
+function rAdmUsers(){
+  var users=[['Rohit Kumar','Parliament House · 214','rohit.k@sansad.example','+91 98xxxxxx21','Active'],['Neha Sharma','Annexe · 305','neha.s@sansad.example','+91 99xxxxxx08','Active'],['Arjun Patel','Library · G-04','arjun.p@sansad.example','+91 97xxxxxx44','Active'],['Sana Khan','Parliament House · 118','sana.k@sansad.example','+91 96xxxxxx12','Inactive']];
+  var h='<div class="panel"><div class="panel-head"><h3>App users</h3><input placeholder="Search users" style="padding:8px 14px;border:1px solid var(--line-2);border-radius:var(--r-ctrl);font-size:12.5px"></div>';
+  h+='<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Name</th><th>Building & room</th><th>Email</th><th>Contact</th><th>Status</th><th></th></tr></thead><tbody>';
+  users.forEach(function(u){h+='<tr><td><b>'+u[0]+'</b></td><td>'+u[1]+'</td><td>'+u[2]+'</td><td>'+u[3]+'</td><td><span class="tag '+(u[4]==='Active'?'green':'grey')+'">'+u[4]+'</span></td><td><button class="btn btn-out btn-sm" onclick="toast(\'Toggled '+u[0]+' (demo)\')">'+(u[4]==='Active'?'Deactivate':'Activate')+'</button></td></tr>';});
+  h+='</tbody></table></div></div>';return h;
+}
+
+function rAdmReports(){
+  var h='<div class="panel"><h3 style="margin-bottom:6px">Reports</h3><div class="desc">Generate and download in PDF / Excel. Filter by order type (Dining / Delivery).</div><div class="row2">';
+  [['Building-wise app sale report','Sales grouped by service building'],['Cafeteria-wise app sale report','Sales grouped by cafeteria'],['Item-wise app sale report','Sales grouped by menu item'],['Cancelled order report','All cancellations with reasons']].forEach(function(r){
+    h+='<div class="panel" style="margin:0"><h3 style="font-size:15px;margin-bottom:6px">'+r[0]+'</h3><p class="desc" style="margin-bottom:12px">'+r[1]+'</p><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select style="padding:7px 11px;border:1px solid var(--line-2);border-radius:var(--r-ctrl);font-size:12px"><option>All</option><option>Dining</option><option>Delivery</option></select><button class="btn btn-pri btn-sm" onclick="toast(\'PDF generated (demo)\')">⬇ PDF</button><button class="btn btn-out btn-sm" onclick="toast(\'Excel generated (demo)\')">⬇ Excel</button></div></div>';
+  });
+  h+='</div></div>';return h;
+}
+
+function rAdmSettings(){
+  var h='<div class="row2"><div class="panel" style="margin:0"><h3 style="margin-bottom:14px">Admin users (Super admin)</h3><div class="desc">Add or remove admins. The super admin cannot be removed.</div>';
+  [['Anjali Desai','Super Admin','—'],['Ravi Menon','Admin','Active'],['Priya Singh','Admin','Active']].forEach(function(a){
+    h+='<div class="list-row"><div class="li"><div class="ic-c">'+(a[1]==='Super Admin'?'★':'👤')+'</div><div><b style="color:var(--ink)">'+a[0]+'</b><div style="font-size:11.5px;color:var(--muted)">'+a[1]+'</div></div></div>'+(a[1]==='Super Admin'?'<span class="tag orange">Protected</span>':'<button class="btn btn-out btn-sm" onclick="toast(\'Toggled (demo)\')">Deactivate</button>')+'</div>';
+  });
+  h+='<button class="btn btn-pri btn-sm" style="margin-top:14px" onclick="toast(\'Add admin form (demo)\')">+ Add admin</button></div>';
+  h+='<div><div class="panel" style="margin-bottom:18px"><h3 style="margin-bottom:14px">Profile</h3><div class="frm"><div class="fld"><label>Name</label><input value="Anjali Desai"></div><div class="fld"><label>Email</label><input value="anjali.d@sansad.example"></div><div class="fld"><label>Contact</label><input value="+91 98xxxxxx00"></div><div class="fld"><label>Change password</label><input type="password" value="••••••••"></div></div><button class="btn btn-pri btn-sm" onclick="toast(\'Settings saved (demo)\')">Save changes</button></div>';
+  h+='<div class="panel" style="margin:0"><h3 style="margin-bottom:10px">Feedback / Query</h3><p class="desc">Contact the vendor for technical support, feedback or bug reports.</p><div class="fld"><textarea rows="3" placeholder="Describe your query…"></textarea></div><button class="btn btn-out btn-sm" onclick="toast(\'Query sent (demo)\')">Send to vendor</button></div></div></div>';
+  return h;
+}
+
+/* init */
+goScreen('app-home');
+</script>
+</body>
+</html>
